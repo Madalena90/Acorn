@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acorn — find things to do with your little one</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F6F1E7;
+    --paper-dark: #ECE1CB;
+    --ink: #24312B;
+    --ink-soft: #56635B;
+    --poppy: #E1572E;
+    --poppy-dark: #C1441F;
+    --meadow: #2F6B4F;
+    --sun: #F3B23C;
+    --sky: #6FA8B8;
+    --card-bg: #FFFDF8;
+    --line: rgba(36,49,43,0.14);
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg{ display:block; max-width:100%; }
+  a{ color: inherit; }
+  button{ font-family: inherit; cursor:pointer; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+
+  .wrap{ max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- NAV ---------- */
+  header.site{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(246,241,231,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 0;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family: var(--font-display); font-weight:700; font-size: 1.4rem;
+    letter-spacing: -0.01em;
+    text-decoration:none;
+  }
+  .logo .mark{
+    width:30px; height:30px; flex-shrink:0;
+  }
+  .nav-links{
+    display:flex; align-items:center; gap: 30px;
+    font-size: 0.95rem; font-weight:500;
+  }
+  .nav-links a{ text-decoration:none; color: var(--ink-soft); }
+  .nav-links a:hover{ color: var(--ink); }
+  .nav-cta{
+    background: var(--ink); color: var(--paper);
+    border:none; padding: 11px 20px; border-radius: 100px;
+    font-weight:600; font-size:0.9rem;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .nav-cta:hover{ background: var(--poppy); }
+  .nav-cta:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{
+    outline: 3px solid var(--sky); outline-offset: 2px;
+  }
+  .burger{ display:none; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    background: var(--paper-dark);
+    overflow:hidden;
+    padding: 72px 0 100px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero::before{
+    /* subtle corkboard grain */
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(rgba(36,49,43,0.05) 1px, transparent 1px);
+    background-size: 14px 14px;
+    opacity:.5;
+    pointer-events:none;
+  }
+  .hero-grid{
+    position:relative; z-index:1;
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family: var(--font-mono); font-size: 0.78rem; letter-spacing:.06em;
+    text-transform: uppercase; color: var(--meadow);
+    background: rgba(47,107,79,0.1); border:1px solid rgba(47,107,79,0.25);
+    padding: 6px 12px; border-radius:100px; margin-bottom: 22px;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background: var(--poppy); }
+  h1.hero-title{
+    font-family: var(--font-display); font-weight:600; font-style:normal;
+    font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+    line-height: 1.04; letter-spacing:-0.015em;
+    margin: 0 0 20px;
+  }
+  h1.hero-title em{
+    font-style: italic; font-weight:500; color: var(--poppy);
+  }
+  .hero-sub{
+    font-size: 1.1rem; color: var(--ink-soft); max-width: 46ch;
+    margin: 0 0 30px;
+  }
+
+  .search-card{
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 10px;
+    display:flex; gap: 8px; align-items:stretch;
+    box-shadow: 0 14px 30px -18px rgba(36,49,43,0.35);
+    max-width: 560px;
+  }
+  .search-card .field{
+    flex:1; display:flex; flex-direction:column; gap:2px;
+    padding: 8px 14px; border-right: 1px solid var(--line);
+  }
+  .search-card .field:last-of-type{ border-right:none; }
+  .search-card label{
+    font-family: var(--font-mono); font-size: 0.66rem; text-transform:uppercase;
+    letter-spacing:.05em; color: var(--ink-soft);
+  }
+  .search-card input, .search-card select{
+    border:none; background:transparent; font-size: 0.95rem; color: var(--ink);
+    font-family: var(--font-body); padding: 2px 0; width:100%;
+  }
+  .search-card input:focus, .search-card select:focus{ outline:none; }
+  .search-btn{
+    background: var(--poppy); color:#fff; border:none;
+    border-radius: 12px; padding: 0 22px; font-weight:600; font-size:0.95rem;
+    display:flex; align-items:center; gap:8px; white-space:nowrap;
+    transition: background .2s ease;
+  }
+  .search-btn:hover{ background: var(--poppy-dark); }
+  .hero-trust{
+    margin-top: 16px; font-size: 0.85rem; color: var(--ink-soft);
+  }
+
+  /* pinned card cluster */
+  .pin-cluster{ position:relative; height: 380px; }
+  .pin-card{
+    position:absolute;
+    width: 210px;
+    background: var(--card-bg);
+    border-radius: 4px;
+    padding: 14px 14px 16px;
+    box-shadow: 0 18px 30px -14px rgba(36,49,43,0.28);
+    clip-path: polygon(
+      0% 2%, 4% 0%, 30% 1%, 55% 0%, 78% 1%, 100% 0%,
+      99% 30%, 100% 55%, 99% 80%, 100% 100%,
+      70% 99%, 45% 100%, 20% 99%, 0% 100%,
+      1% 70%, 0% 45%
+    );
+  }
+  .pin-card::before{
+    content:""; position:absolute; top:-7px; left:50%; transform:translateX(-50%);
+    width:12px; height:12px; border-radius:50%;
+    background: var(--poppy);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25), inset 0 -2px 3px rgba(0,0,0,0.2);
+  }
+  .pin-card .swatch{
+    height: 74px; border-radius:3px; margin-bottom:10px;
+  }
+  .pin-card h4{
+    font-family: var(--font-display); font-size:1rem; margin:0 0 4px; font-weight:600;
+  }
+  .pin-card p{
+    font-family: var(--font-mono); font-size:0.72rem; color: var(--ink-soft); margin:0;
+  }
+  .pc-1{ top: 0; right: 40px; transform: rotate(-6deg); z-index:3; }
+  .pc-2{ top: 120px; right: 190px; transform: rotate(4deg); z-index:2; }
+  .pc-3{ top: 210px; right: -10px; transform: rotate(8deg); z-index:1; opacity:.9;}
+
+  /* ---------- CATEGORY STRIP ---------- */
+  .cat-strip{
+    padding: 34px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x:auto;
+  }
+  .cat-row{ display:flex; gap:10px; }
+  .cat-pill{
+    flex-shrink:0;
+    border: 1px solid var(--line);
+    background: var(--card-bg);
+    padding: 9px 18px; border-radius: 100px;
+    font-size: 0.88rem; font-weight:500; color: var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+    transition: all .15s ease;
+  }
+  .cat-pill .ico{ width:16px; height:16px; }
+  .cat-pill:hover{ border-color: var(--meadow); color:var(--ink); }
+  .cat-pill.active{
+    background: var(--meadow); color:#fff; border-color:var(--meadow);
+  }
+
+  /* ---------- BROWSE ---------- */
+  .browse{ padding: 60px 0 20px; }
+  .section-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    margin-bottom: 34px; gap: 20px; flex-wrap:wrap;
+  }
+  .section-head h2{
+    font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight:600; margin:0 0 6px;
+  }
+  .section-head p{ color: var(--ink-soft); margin:0; max-width:50ch; }
+  .age-filter{
+    display:flex; gap:6px; font-family: var(--font-mono); font-size:0.75rem;
+  }
+  .age-filter button{
+    border:1px solid var(--line); background:var(--card-bg);
+    padding: 7px 12px; border-radius:8px; color:var(--ink-soft);
+  }
+  .age-filter button.active{ background: var(--ink); color: var(--paper); border-color:var(--ink); }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 26px;
+    margin-bottom: 20px;
+  }
+  .card{
+    background: var(--card-bg);
+    border-radius: 6px;
+    padding: 18px 18px 20px;
+    border: 1px solid var(--line);
+    position:relative;
+    box-shadow: 0 16px 28px -20px rgba(36,49,43,0.3);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .card::before{
+    content:""; position:absolute; top:-7px; left: 26px;
+    width:13px; height:13px; border-radius:50%;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.22), inset 0 -2px 3px rgba(0,0,0,0.18);
+  }
+  .card:nth-child(6n+1)::before{ background: var(--poppy); }
+  .card:nth-child(6n+2)::before{ background: var(--meadow); }
+  .card:nth-child(6n+3)::before{ background: var(--sun); }
+  .card:nth-child(6n+4)::before{ background: var(--sky); }
+  .card:nth-child(6n+5)::before{ background: var(--poppy); }
+  .card:nth-child(6n+6)::before{ background: var(--meadow); }
+  .card:nth-child(odd){ transform: rotate(-0.6deg); }
+  .card:nth-child(even){ transform: rotate(0.6deg); }
+  .card:hover{ transform: rotate(0deg) translateY(-4px); box-shadow: 0 22px 34px -18px rgba(36,49,43,0.35); }
+
+  .card .thumb{
+    height: 128px; border-radius:4px; margin-bottom:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 2rem;
+  }
+  .card h3{
+    font-family: var(--font-display); font-size:1.2rem; font-weight:600; margin: 0 0 6px;
+  }
+  .badges{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .badge{
+    font-family: var(--font-mono); font-size:0.68rem; text-transform:uppercase; letter-spacing:.03em;
+    padding:3px 8px; border-radius:5px; background: rgba(36,49,43,0.06); color: var(--ink-soft);
+  }
+  .badge.partner-badge{
+    background: rgba(225,87,46,0.12); color: var(--poppy-dark);
+  }
+  .notify-btn{ text-decoration:none; display:inline-block; }
+  .card .meta{ font-size:0.88rem; color: var(--ink-soft); margin: 2px 0; }
+  .card .foot{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top: 14px; padding-top:14px; border-top: 1px dashed var(--line);
+  }
+  .price{ font-family: var(--font-mono); font-weight:700; font-size:0.95rem; }
+  .notify-btn{
+    background:none; border:1.5px solid var(--ink); color:var(--ink);
+    padding: 7px 14px; border-radius:100px; font-size:0.82rem; font-weight:600;
+    transition: all .15s ease;
+  }
+  .notify-btn:hover{ background: var(--ink); color: var(--paper); }
+  .notify-btn.done{ background: var(--meadow); border-color:var(--meadow); color:#fff; }
+
+  .empty-state{
+    text-align:center; padding: 60px 20px; color: var(--ink-soft);
+    font-family: var(--font-mono); font-size:0.9rem; display:none;
+  }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{ padding: 90px 0; }
+  .how-grid{
+    display:grid; grid-template-columns: repeat(3,1fr); gap: 30px; margin-top: 40px;
+  }
+  .how-step{ position:relative; padding-left: 6px; }
+  .how-num{
+    font-family: var(--font-display); font-style:italic; font-size:2.6rem; color: var(--poppy);
+    line-height:1; margin-bottom: 14px; display:block;
+  }
+  .how-step h3{ font-family: var(--font-display); font-size:1.25rem; margin:0 0 8px; font-weight:600; }
+  .how-step p{ color: var(--ink-soft); margin:0; font-size:0.95rem; }
+
+  /* ---------- EMAIL BAND ---------- */
+  .band{
+    background: var(--ink); color: var(--paper);
+    padding: 70px 0; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .band h2{
+    font-family: var(--font-display); font-weight:600; font-size: clamp(1.8rem,3.4vw,2.6rem);
+    margin: 0 0 14px;
+  }
+  .band p{ color: rgba(246,241,231,0.72); max-width: 48ch; margin: 0 auto 30px; }
+  .band-form{
+    display:flex; gap:10px; max-width: 440px; margin: 0 auto;
+    background: rgba(246,241,231,0.08); border:1px solid rgba(246,241,231,0.25);
+    padding:6px; border-radius:100px;
+  }
+  .band-form input{
+    flex:1; background:transparent; border:none; padding: 10px 16px; color:var(--paper);
+    font-family: var(--font-body); font-size:0.95rem;
+  }
+  .band-form input::placeholder{ color: rgba(246,241,231,0.5); }
+  .band-form input:focus{ outline:none; }
+  .band-form button{
+    background: var(--poppy); color:#fff; border:none; padding: 10px 22px;
+    border-radius:100px; font-weight:600; font-size:0.9rem; white-space:nowrap;
+  }
+  .band-form button:hover{ background: var(--poppy-dark); }
+  .band-note{ font-size:0.78rem; margin-top:14px; color: rgba(246,241,231,0.5); }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding: 40px 0; }
+  .foot-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    padding-top: 26px; border-top: 1px solid var(--line);
+  }
+  .foot-links{ display:flex; gap: 24px; font-size:0.85rem; color: var(--ink-soft); }
+  .foot-links a{ text-decoration:none; }
+  .foot-links a:hover{ color: var(--ink); }
+  .foot-small{ font-size:0.8rem; color: var(--ink-soft); }
+
+  @media (max-width: 880px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .pin-cluster{ display:none; }
+    .nav-links{ display:none; }
+    .grid{ grid-template-columns: repeat(2,1fr); }
+    .how-grid{ grid-template-columns: 1fr; gap: 34px; }
+    .search-card{ flex-direction:column; }
+    .search-card .field{ border-right:none; border-bottom:1px solid var(--line); }
+  }
+  @media (max-width: 560px){
+    .grid{ grid-template-columns: 1fr; }
+    .band-form{ flex-direction:column; border-radius:16px; }
+    .band-form button{ border-radius:12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a href="#" class="logo">
+      <svg class="mark" viewBox="0 0 30 30" fill="none">
+        <path d="M15 2C9 2 5 7 5 13c0 6 4.5 10.5 10 14 5.5-3.5 10-8 10-14C25 7 21 2 15 2Z" fill="#2F6B4F"/>
+        <ellipse cx="15" cy="12" rx="4.5" ry="5.5" fill="#F6F1E7"/>
+      </svg>
+      Acorn
+    </a>
+    <nav class="nav-links">
+      <a href="#browse">Browse activities</a>
+      <a href="#how">How it works</a>
+      <a href="#">For activity providers</a>
+    </nav>
+    <button class="nav-cta" onclick="document.getElementById('email-input').focus()">Join the waitlist</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> Now finding classes near you</span>
+      <h1 class="hero-title">Find your child's next <em>favourite</em> thing to do.</h1>
+      <p class="hero-sub">Baby sensory, swimming, music, messy play and more — browse real local classes and save your spot before it fills up.</p>
+
+      <form class="search-card" onsubmit="return false;">
+        <div class="field">
+          <label for="postcode">Location</label>
+          <input id="postcode" type="text" placeholder="Postcode or town">
+        </div>
+        <div class="field">
+          <label for="age">Child's age</label>
+          <select id="age">
+            <option>Any age</option>
+            <option>0–12 months</option>
+            <option>1–2 years</option>
+            <option>2–4 years</option>
+            <option>4+ years</option>
+          </select>
+        </div>
+        <button class="search-btn" type="submit">
+          Search
+        </button>
+      </form>
+      <p class="hero-trust">Free to browse · New classes added every week</p>
+    </div>
+
+    <div class="pin-cluster" aria-hidden="true">
+      <div class="pin-card pc-3">
+        <div class="swatch" style="background:linear-gradient(135deg,#E1572E,#2F6B4F)"></div>
+        <h4>Caterpillar Music</h4>
+        <p>MUSIC · PARTNER</p>
+      </div>
+      <div class="pin-card pc-2">
+        <div class="swatch" style="background:linear-gradient(135deg,#6FA8B8,#F3B23C)"></div>
+        <h4>Mini Mozart</h4>
+        <p>MUSIC · PARTNER</p>
+      </div>
+      <div class="pin-card pc-1">
+        <div class="swatch" style="background:linear-gradient(135deg,#F3B23C,#2F6B4F)"></div>
+        <h4>Monkey Music</h4>
+        <p>MUSIC · PARTNER</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cat-strip wrap">
+  <div class="cat-row" id="cat-row">
+    <button class="cat-pill active" data-cat="all">All activities</button>
+    <button class="cat-pill" data-cat="music">Music & Movement</button>
+  </div>
+</div>
+
+<section class="browse wrap" id="browse">
+  <div class="section-head">
+    <div>
+      <h2>Browse what's on nearby</h2>
+      <p>A snapshot of classes running this term. Cards marked <strong>Partner</strong> link out to book directly on their site today — soon you'll be able to book them right here on Acorn.</p>
+    </div>
+    <div class="age-filter" id="age-row">
+      <button class="active" data-age="all">All ages</button>
+      <button data-age="0-1">0–1</button>
+      <button data-age="1-2">1–2</button>
+      <button data-age="2-4">2–4</button>
+      <button data-age="4+">4+</button>
+    </div>
+  </div>
+
+  <div class="grid" id="card-grid">
+    <!-- cards injected by JS -->
+  </div>
+  <p class="empty-state" id="empty-state">No activities match those filters yet — try widening your search.</p>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>How Acorn works</h2>
+        <p>We're just getting started — here's the plan from browsing to booking.</p>
+      </div>
+    </div>
+    <div class="how-grid">
+      <div class="how-step">
+        <span class="how-num">01</span>
+        <h3>Find a class</h3>
+        <p>Search by postcode and age to see real classes running near you, with times, prices and photos.</p>
+      </div>
+      <div class="how-step">
+        <span class="how-num">02</span>
+        <h3>Save your spot</h3>
+        <p>Join the waitlist for now — you'll be first to know when a class opens up for online booking.</p>
+      </div>
+      <div class="how-step">
+        <span class="how-num">03</span>
+        <h3>Go and play</h3>
+        <p>Turn up, meet other local families, and let your little one get stuck in.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Be first to book when we launch</h2>
+    <p>Leave your email and we'll let you know as soon as booking opens in your area — no spam, just classes.</p>
+    <form class="band-form" onsubmit="handleSignup(event)">
+      <input id="email-input" type="email" placeholder="you@example.com" required>
+      <button type="submit" id="signup-btn">Join waitlist</button>
+    </form>
+    <p class="band-note" id="band-note">We'll only email you about activities near you.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <span class="logo" style="font-size:1.1rem;">
+        <svg class="mark" style="width:22px;height:22px;" viewBox="0 0 30 30" fill="none">
+          <path d="M15 2C9 2 5 7 5 13c0 6 4.5 10.5 10 14 5.5-3.5 10-8 10-14C25 7 21 2 15 2Z" fill="#2F6B4F"/>
+          <ellipse cx="15" cy="12" rx="4.5" ry="5.5" fill="#F6F1E7"/>
+        </svg>
+        Acorn
+      </span>
+      <div class="foot-links">
+        <a href="#browse">Browse</a>
+        <a href="#how">How it works</a>
+        <a href="#">For providers</a>
+        <a href="#">Contact</a>
+      </div>
+      <span class="foot-small">© 2026 Acorn. A place to find things to do.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const activities = [
+    { name:"Monkey Music", cat:"music", age:"0-1", day:"VARIES", time:"See site", place:"Classes across the UK", price:"Free taster class", emoji:"🐒", grad:"linear-gradient(135deg,#F3B23C,#2F6B4F)", partner:true, link:"https://www.monkeymusic.co.uk/" },
+    { name:"Mini Mozart", cat:"music", age:"1-2", day:"VARIES", time:"See site", place:"Classes across London & Herts", price:"See site", emoji:"🎻", grad:"linear-gradient(135deg,#6FA8B8,#F3B23C)", partner:true, link:"https://www.minimozart.com/" },
+    { name:"Caterpillar Music", cat:"music", age:"0-1", day:"VARIES", time:"See site", place:"Classes across the UK", price:"See site", emoji:"🐛", grad:"linear-gradient(135deg,#E1572E,#2F6B4F)", partner:true, link:"https://caterpillarmusic.com/" }
+  ];
+
+  const grid = document.getElementById('card-grid');
+  const emptyState = document.getElementById('empty-state');
+  let activeCat = 'all';
+  let activeAge = 'all';
+
+  function ageLabel(a){
+    return { "0-1":"0–12 months", "1-2":"1–2 years", "2-4":"2–4 years", "4+":"4+ years" }[a] || a;
+  }
+  function catLabel(c){
+    return { baby:"Baby & Toddler", swimming:"Swimming", music:"Music & Movement", crafts:"Arts & Crafts", outdoors:"Outdoors", sports:"Sports" }[c] || c;
+  }
+
+  function render(){
+    const filtered = activities.filter(a =>
+      (activeCat === 'all' || a.cat === activeCat) &&
+      (activeAge === 'all' || a.age === activeAge)
+    );
+    grid.innerHTML = '';
+    emptyState.style.display = filtered.length ? 'none' : 'block';
+    filtered.forEach((a, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const badges = `
+          <span class="badge">${ageLabel(a.age)}</span>
+          <span class="badge">${catLabel(a.cat)}</span>
+          ${a.partner ? '<span class="badge partner-badge">Partner</span>' : ''}`;
+      const action = a.partner
+        ? `<a class="notify-btn" href="${a.link}" target="_blank" rel="noopener noreferrer">Visit & book ↗</a>`
+        : `<button class="notify-btn" onclick="this.textContent='You\\'re on the list ✓'; this.classList.add('done'); this.disabled=true;">Notify me</button>`;
+      card.innerHTML = `
+        <div class="thumb" style="background:${a.grad}">${a.emoji}</div>
+        <h3>${a.name}</h3>
+        <div class="badges">${badges}</div>
+        <p class="meta" style="font-family:var(--font-mono); font-size:0.8rem;">${a.day} · ${a.time}</p>
+        <p class="meta">${a.place}</p>
+        <div class="foot">
+          <span class="price">${a.price}</span>
+          ${action}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('cat-row').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-pill');
+    if(!btn) return;
+    document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    render();
+  });
+
+  document.getElementById('age-row').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    document.querySelectorAll('#age-row button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeAge = btn.dataset.age;
+    render();
+  });
+
+  function handleSignup(e){
+    e.preventDefault();
+    const btn = document.getElementById('signup-btn');
+    const note = document.getElementById('band-note');
+    const input = document.getElementById('email-input');
+    if(!input.value) return false;
+    btn.textContent = "You're in! ✓";
+    note.textContent = "Thanks — we'll be in touch when classes open near you.";
+    input.value = '';
+    input.disabled = true;
+    return false;
+  }
+
+  render();
+</script>
+
+</body>
+</html>
